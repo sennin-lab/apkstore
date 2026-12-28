@@ -1,7 +1,7 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Icon } from "./icons";
 
-export function AppBar({ title, back }: { title: string; back: boolean }) {
+export function AppBar({ title = "", back = false, actions }: { title?: string; back?: boolean; actions?: ReactNode }) {
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
@@ -14,12 +14,13 @@ export function AppBar({ title, back }: { title: string; back: boolean }) {
   return (
     <header className={`appbar ${scrolled ? "scrolled" : ""}`}>
       {back && (
-        <button className="icon-btn ripple" aria-label="戻る" onClick={() => (location.hash = "#/")}>
+        <button className="icon-btn ripple" aria-label="戻る" onClick={() => { location.hash = "#/"; }}>
           <Icon name="back" />
         </button>
       )}
       {/* key を付けてタイトル変更時にフェードを再生 */}
       <div className="title" key={title}>{title}</div>
+      <div className="appbar-actions">{actions}</div>
     </header>
   );
 }

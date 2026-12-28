@@ -2,37 +2,5 @@
   "store": {
     "name": "senninapkstore"
   },
-  "apps": [
-    {
-      "id": "senninaccount",
-      "name": "サンプルアプリ",
-      "version": "1.0.0",
-      "updated": "2026-12-28",
-      "summary": "仙人アカウントのandroidアプリ版です。",
-      "description": "仙人アカウントのandroidアプリ版です。\nuiなどが変な場合があります。\nセキュリティパッチは定期的にやってください。",
-      "icon": "https://raw.githubusercontent.com/senninsugar/apkfiles/refs/heads/main/img/ico/Account.jpg",
-      "screenshots": [
-        "https://raw.githubusercontent.com/senninsugar/apkfiles/refs/heads/main/img/shot/Screenshot_20261228_093103.jpg",
-        "https://raw.githubusercontent.com/senninsugar/apkfiles/refs/heads/main/img/shot/Screenshot_20261228_093100.jpg"
-      ],
-      "download": {
-        "url": "https://github.com/senninsugar/apkfiles/raw/refs/heads/main/sennin-account-native-debug.apk",
-        "size": "12 MB"
-      },
-      "source": {
-        "name": "sennin_sugar dev studio",
-        "url": "https://github.com/senninsugar"
-      },
-      "security": {
-        "checked": "2026-12-28",
-        "sha256": "senninsecutty",
-        "signer": "sennin_sugar",
-        "permissions": [
-          "android.permission.INTERNET"
-        ],
-        "scan": "https://www.virustotal.com/",
-        "notes": "情報は収集いたしません"
-      }
-    }
-  ]
+  "apps": []
 }

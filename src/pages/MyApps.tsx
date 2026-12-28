@@ -1,25 +1,27 @@
 import { useMemo, useState, type CSSProperties } from "react";
-import { useAppData, useSaved, useSnack } from "../state";
-import type { App } from "../types";
-import { FadeImg } from "../components/FadeImg";
 import { Empty } from "../components/Empty";
+import { FadeImg } from "../components/FadeImg";
 import { Icon } from "../components/icons";
+import { safeUrl } from "../lib/format";
+import { useAppData, useInstall, useSnack } from "../state";
+import type { App, InstalledRecord } from "../types";
 
 export function MyApps() {
   const { apps } = useAppData();
-  const { saved, remove } = useSaved();
+  const { installed, statusOf, recordDownload, remove } = useInstall();
   const snack = useSnack();
   const [leavingId, setLeavingId] = useState<string | null>(null);
 
   const items = useMemo(
     () =>
-      saved
-        .slice()
-        .reverse()
-        .map(id => apps.find(a => a.id === id))
-        .filter((a): a is App => Boolean(a)),
-    [saved, apps],
+      Object.entries(installed)
+        .map(([id, rec]) => ({ app: apps.find(a => a.id === id), rec }))
+        .filter((x): x is { app: App; rec: InstalledRecord } => x.app !== undefined)
+        .sort((a, b) => b.rec.downloadedAt.localeCompare(a.rec.downloadedAt)),
+    [apps, installed],
   );
+
+  const updateCount = items.filter(x => statusOf(x.app) === "outdated").length;
 
   const onRemove = (app: App) => {
     if (leavingId) return;
@@ -31,39 +33,59 @@ export function MyApps() {
     }, 260);
   };
 
-  if (items.length === 0) {
+  if (!items.length) {
     return (
-      <Empty icon="bookmark" text="保存したアプリがここに表示されます">
-        <a className="btn outlined ripple" href="#/">アプリを探す</a>
+      <Empty icon="apps" text="ダウンロードしたアプリがここに表示されます">
+        <a className="btn tonal small" href="#/">アプリを探す</a>
       </Empty>
     );
   }
 
   return (
-    <div className="list stagger">
-      {items.map((app, i) => (
-        <div
-          key={app.id}
-          className={`card ${leavingId === app.id ? "leaving" : ""}`}
-          style={{ "--i": i } as CSSProperties}
-        >
-          <a className="row-main" href={`#/app/${encodeURIComponent(app.id)}`}>
-            <FadeImg className="icon-img" src={app.icon} alt="" />
-            <div className="card-body">
-              <h3>{app.name}</h3>
-              <p className="support">{app.summary}</p>
-              <div className="meta">v{app.version}</div>
+    <>
+      {updateCount > 0 && <p className="section-label">アップデートあり（{updateCount}）</p>}
+      <div className="list-plain stagger">
+        {items.map(({ app, rec }, i) => {
+          const st = statusOf(app);
+          const url = safeUrl(app.download?.url);
+          return (
+            <div
+              key={app.id}
+              className={`item-row ${leavingId === app.id ? "leaving" : ""}`}
+              style={{ "--i": i } as CSSProperties}
+            >
+              <a className="item-main ripple" href={`#/app/${encodeURIComponent(app.id)}`}>
+                <FadeImg className="item-icon" src={app.icon} alt="" />
+                <div className="item-body">
+                  <div className="item-title">{app.name}</div>
+                  <div className="item-dev">
+                    {st === "outdated" ? `v${rec.version} → v${app.version}` : `インストール済み v${rec.version}`}
+                  </div>
+                  <div className="item-meta">
+                    {st === "outdated" ? "新しいバージョンがあります" : "最新バージョンです"}
+                  </div>
+                </div>
+              </a>
+              {st === "outdated" && url && (
+                <a
+                  className="btn primary small"
+                  href={url}
+                  onClick={() => {
+                    recordDownload(app);
+                    snack(`v${app.version} にアップデートしました`);
+                  }}
+                >
+                  <Icon name="update" size={18} />
+                  アップデート
+                </a>
+              )}
+              <button className="icon-btn ripple" aria-label={`${app.name}を削除`} onClick={() => onRemove(app)}>
+                <Icon name="close" />
+              </button>
             </div>
-          </a>
-          <button
-            className="icon-btn ripple"
-            aria-label={`${app.name}を削除`}
-            onClick={() => onRemove(app)}
-          >
-            <Icon name="close" />
-          </button>
-        </div>
-      ))}
-    </div>
+          );
+        })}
+      </div>
+    </>
   );
 }

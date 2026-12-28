@@ -1,27 +1,34 @@
-import { useSaved } from "../state";
 import { Icon, type IconName } from "./icons";
 
-export function BottomNav({ active }: { active: "home" | "apps" | null }) {
-  const { saved } = useSaved();
+export type Tab = "home" | "search" | "apps";
+
+const TABS: { id: Tab; href: string; label: string; icon: IconName }[] = [
+  { id: "home", href: "#/", label: "ホーム", icon: "home" },
+  { id: "search", href: "#/search", label: "検索", icon: "search" },
+  { id: "apps", href: "#/apps", label: "マイアプリ", icon: "apps" },
+];
+
+export function BottomNav({ active, updates }: { active: Tab | null; updates: number }) {
   return (
     <nav className="bottomnav" aria-label="メインナビゲーション">
-      <NavItem href="#/" label="ホーム" icon="home" active={active === "home"} />
-      <NavItem href="#/apps" label="マイアプリ" icon="apps" active={active === "apps"} badge={saved.length} />
+      {TABS.map(t => {
+        const on = active === t.id;
+        return (
+          <a
+            key={t.id}
+            href={t.href}
+            className={`navitem ${on ? "active" : ""}`}
+            aria-current={on ? "page" : undefined}
+          >
+            <span className="ico-wrap">
+              <span className="pill" />
+              <Icon name={t.icon} />
+              {t.id === "apps" && updates > 0 && <span className="nbadge">{updates}</span>}
+            </span>
+            <span className="nlabel">{t.label}</span>
+          </a>
+        );
+      })}
     </nav>
-  );
-}
-
-function NavItem({
-  href, label, icon, active, badge = 0,
-}: { href: string; label: string; icon: IconName; active: boolean; badge?: number }) {
-  return (
-    <a href={href} className={`navitem ${active ? "active" : ""}`} aria-current={active ? "page" : undefined}>
-      <span className="ico-wrap">
-        <span className="pill" />
-        <Icon name={icon} />
-      </span>
-      <span>{label}</span>
-      {badge > 0 && <span className="nbadge">{badge}</span>}
-    </a>
   );
 }

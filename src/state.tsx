@@ -2,9 +2,10 @@ import {
   createContext, useCallback, useContext, useEffect, useMemo, useRef, useState,
   type ReactNode,
 } from "react";
-import type { App, StoreData } from "./types";
+import type { App, InstalledRecord, InstallStatus, StoreData } from "./types";
+import { compareVersions } from "./lib/format";
 
-/* ---------- アプリデータ ---------- */
+/* ---------- アプリデータ（apps.json） ---------- */
 interface AppDataState {
   status: "loading" | "ready" | "error";
   store: { name: string };
@@ -50,54 +51,82 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
 
 export const useAppData = () => useContext(AppDataCtx);
 
-/* ---------- マイアプリ（localStorage） ---------- */
-const SAVED_KEY = "senninapkstore:saved";
+/* ---------- ダウンロード記録（マイアプリ・バージョン管理） ---------- */
+const INSTALLED_KEY = "senninapkstore:installed";
 
-interface SavedCtxValue {
-  saved: string[];
-  isSaved: (id: string) => boolean;
-  add: (id: string) => void;
+interface InstallValue {
+  installed: Record<string, InstalledRecord>;
+  statusOf: (app: App) => InstallStatus;
+  recordDownload: (app: App) => void;
   remove: (id: string) => void;
 }
 
-const SavedCtx = createContext<SavedCtxValue | null>(null);
+const InstallCtx = createContext<InstallValue | null>(null);
 
-function readSaved(): string[] {
+function readInstalled(): Record<string, InstalledRecord> {
   try {
-    const v = JSON.parse(localStorage.getItem(SAVED_KEY) ?? "[]");
-    return Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : [];
+    const v: unknown = JSON.parse(localStorage.getItem(INSTALLED_KEY) ?? "{}");
+    if (!v || typeof v !== "object" || Array.isArray(v)) return {};
+    const out: Record<string, InstalledRecord> = {};
+    for (const [id, rec] of Object.entries(v as Record<string, unknown>)) {
+      if (rec && typeof rec === "object" && typeof (rec as InstalledRecord).version === "string") {
+        const r = rec as Partial<InstalledRecord>;
+        out[id] = {
+          version: r.version as string,
+          downloadedAt: typeof r.downloadedAt === "string" ? r.downloadedAt : "",
+        };
+      }
+    }
+    return out;
   } catch {
-    return [];
+    return {};
   }
 }
 
-export function SavedProvider({ children }: { children: ReactNode }) {
-  const [saved, setSaved] = useState<string[]>(readSaved);
+export function InstallProvider({ children }: { children: ReactNode }) {
+  const [installed, setInstalled] = useState<Record<string, InstalledRecord>>(readInstalled);
+  const ref = useRef(installed);
 
-  useEffect(() => {
+  const commit = useCallback((next: Record<string, InstalledRecord>) => {
+    ref.current = next;
+    setInstalled(next);
     try {
-      localStorage.setItem(SAVED_KEY, JSON.stringify(saved));
+      localStorage.setItem(INSTALLED_KEY, JSON.stringify(next));
     } catch {
       /* 保存できない環境では無視 */
     }
-  }, [saved]);
+  }, []);
 
-  const value = useMemo<SavedCtxValue>(
-    () => ({
-      saved,
-      isSaved: id => saved.includes(id),
-      add: id => setSaved(p => (p.includes(id) ? p : [...p, id])),
-      remove: id => setSaved(p => p.filter(x => x !== id)),
-    }),
-    [saved],
-  );
+  const recordDownload = useCallback((app: App) => {
+    commit({
+      ...ref.current,
+      [app.id]: { version: app.version, downloadedAt: new Date().toISOString() },
+    });
+  }, [commit]);
 
-  return <SavedCtx.Provider value={value}>{children}</SavedCtx.Provider>;
+  const remove = useCallback((id: string) => {
+    const next = { ...ref.current };
+    delete next[id];
+    commit(next);
+  }, [commit]);
+
+  const value = useMemo<InstallValue>(() => ({
+    installed,
+    statusOf: app => {
+      const rec = installed[app.id];
+      if (!rec) return "none";
+      return compareVersions(app.version, rec.version) > 0 ? "outdated" : "current";
+    },
+    recordDownload,
+    remove,
+  }), [installed, recordDownload, remove]);
+
+  return <InstallCtx.Provider value={value}>{children}</InstallCtx.Provider>;
 }
 
-export function useSaved() {
-  const ctx = useContext(SavedCtx);
-  if (!ctx) throw new Error("useSaved は SavedProvider の中で使ってください");
+export function useInstall() {
+  const ctx = useContext(InstallCtx);
+  if (!ctx) throw new Error("useInstall は InstallProvider の中で使ってください");
   return ctx;
 }
 
