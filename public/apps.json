@@ -38,5 +38,40 @@
         "notes": "情報は収集いたしません"
       }
     }
+    {
+      "id": "lynk",
+      "name": "lynk",
+      "developer": "sennin_sugar",
+      "version": "1.0.0",
+      "updated": "2026-12-28",
+      "summary": "android用チャットアプリです。",
+      "description": "チャットアプリです。\nプライバシーを重視したチャットサイトです。\nセキュリティパッチは定期的にやってください。",
+      "tags": ["チャット"],
+      "price": "無料",
+      "inAppPurchases": false,
+      "icon": "https://raw.githubusercontent.com/senninsugar/apkfiles/refs/heads/main/img/ico/ChatGPT%20%E7%94%BB%E5%83%8F%202026%E5%B9%B412%E6%9C%8828%E6%97%A5%2011_29_47.png",
+      "screenshots": [
+        "https://raw.githubusercontent.com/senninsugar/apkfiles/refs/heads/main/img/shot/Screenshot_20261228_093103.jpg",
+        "https://raw.githubusercontent.com/senninsugar/apkfiles/refs/heads/main/img/shot/Screenshot_20261228_093100.jpg"
+      ],
+      "download": {
+        "url": "https://github.com/senninsugar/apkfiles/releases/download/v0.1.0-debug/lynk-debug-signed.apk",
+        "size": "220 MB"
+      },
+      "source": {
+        "name": "sennin_sugar dev studio",
+        "url": "https://github.com/senninsugar"
+      },
+      "security": {
+        "checked": "2026-12-28",
+        "sha256": "",
+        "signer": "sennin_sugar",
+        "permissions": [
+          "android.permission.INTERNET"
+        ],
+        "scan": "https://www.virustotal.com/",
+        "notes": "情報は収集いたしません"
+      }
+    }
   ]
 }
