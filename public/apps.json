@@ -4,34 +4,34 @@
   },
   "apps": [
     {
-      "id": "example-app",
+      "id": "senninaccount",
       "name": "サンプルアプリ",
       "version": "1.0.0",
       "updated": "2026-12-28",
-      "summary": "ここに一覧に出す短い紹介文を書きます。",
-      "description": "ここに詳しい説明を書きます。\n改行もそのまま表示されます。",
-      "icon": "images/example-icon.png",
+      "summary": "仙人アカウントのandroidアプリ版です。",
+      "description": "仙人アカウントのandroidアプリ版です。\nuiなどが変な場合があります。\nセキュリティパッチは定期的にやってください。",
+      "icon": "https://raw.githubusercontent.com/senninsugar/apkfiles/refs/heads/main/img/ico/Account.jpg",
       "screenshots": [
-        "images/example-1.png",
-        "images/example-2.png"
+        "https://raw.githubusercontent.com/senninsugar/apkfiles/refs/heads/main/img/shot/Screenshot_20261228_093103.jpg",
+        "https://raw.githubusercontent.com/senninsugar/apkfiles/refs/heads/main/img/shot/Screenshot_20261228_093100.jpg"
       ],
       "download": {
-        "url": "https://github.com/OWNER/REPO/releases/download/v1.0.0/example.apk",
+        "url": "https://github.com/senninsugar/apkfiles/raw/refs/heads/main/sennin-account-native-debug.apk",
         "size": "12 MB"
       },
       "source": {
-        "name": "GitHub Releases",
-        "url": "https://github.com/OWNER/REPO"
+        "name": "sennin_sugar dev studio",
+        "url": "https://github.com/senninsugar"
       },
       "security": {
         "checked": "2026-12-28",
-        "sha256": "ここにAPKのSHA-256を書く",
-        "signer": "署名者の情報（例: 開発者名 / 証明書のフィンガープリント）",
+        "sha256": "senninsecutty",
+        "signer": "sennin_sugar",
         "permissions": [
           "android.permission.INTERNET"
         ],
         "scan": "https://www.virustotal.com/",
-        "notes": "特記事項があれば記入"
+        "notes": "情報は収集いたしません"
       }
     }
   ]
