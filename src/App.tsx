@@ -1,13 +1,18 @@
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useHash } from "./hooks/useHash";
 import { AppDataProvider, InstallProvider, SnackProvider, useAppData, useInstall } from "./state";
 import { AppBar } from "./components/AppBar";
 import { BottomNav, type Tab } from "./components/BottomNav";
 import { Empty } from "./components/Empty";
+import { hasAgreedTerms } from "./content/terms";
+import { Intro } from "./pages/Intro";
+import { Terms } from "./pages/Terms";
 import { Home } from "./pages/Home";
 import { Search } from "./pages/Search";
 import { MyApps } from "./pages/MyApps";
 import { AppDetail } from "./pages/AppDetail";
+
+type Phase = "intro" | "terms" | "app";
 
 type Route =
   | { name: "home" }
@@ -30,6 +35,16 @@ function parseRoute(hash: string): Route {
 }
 
 export default function App() {
+  // アクセスのたびに最初の画面を表示し、進むで利用規約（未同意の場合）→ ストア へ進む
+  const [phase, setPhase] = useState<Phase>("intro");
+
+  if (phase === "intro") {
+    return <Intro onNext={() => setPhase(hasAgreedTerms() ? "app" : "terms")} />;
+  }
+  if (phase === "terms") {
+    return <Terms onAgree={() => setPhase("app")} />;
+  }
+
   return (
     <AppDataProvider>
       <InstallProvider>

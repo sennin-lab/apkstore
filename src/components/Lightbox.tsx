@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { createPortal } from "react-dom";
 import { Icon } from "./icons";
 import { safeUrl } from "../lib/format";
 
@@ -10,7 +11,7 @@ interface Props {
   onIndex: (i: number) => void;
 }
 
-// スクリーンショットの全画面表示（タップで閉じる / 左右で切り替え / Escキー対応）
+// スクリーンショットの全画面表示。body直下に描画して、親の位置・重なりの影響を受けないようにする
 export function Lightbox({ images, index, alt, onClose, onIndex }: Props) {
   const count = images.length;
   const go = (d: number) => onIndex((index + d + count) % count);
@@ -30,7 +31,7 @@ export function Lightbox({ images, index, alt, onClose, onIndex }: Props) {
     };
   }, [count, index, onClose, onIndex]);
 
-  return (
+  return createPortal(
     <div className="lightbox" role="dialog" aria-modal="true" aria-label={`${alt} のスクリーンショット`} onClick={onClose}>
       <button className="icon-btn close-btn" aria-label="閉じる" onClick={onClose}>
         <Icon name="close" />
@@ -53,6 +54,7 @@ export function Lightbox({ images, index, alt, onClose, onIndex }: Props) {
           <div className="counter">{index + 1} / {count}</div>
         </>
       )}
-    </div>
+    </div>,
+    document.body,
   );
 }

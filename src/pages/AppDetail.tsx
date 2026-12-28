@@ -1,9 +1,11 @@
 import { useState } from "react";
+import { DownloadMenu } from "../components/DownloadMenu";
 import { Empty } from "../components/Empty";
 import { FadeImg } from "../components/FadeImg";
 import { Icon, type IconName } from "../components/icons";
 import { Lightbox } from "../components/Lightbox";
 import { fmtDate, safeUrl } from "../lib/format";
+import { isIOS } from "../lib/platform";
 import { useAppData, useInstall, useSnack } from "../state";
 
 interface SafetyRow {
@@ -29,6 +31,7 @@ export function AppDetail({ id }: { id: string }) {
     );
   }
 
+  const ios = isIOS();
   const st = statusOf(app);
   const rec = installed[app.id];
   const url = safeUrl(app.download?.url);
@@ -39,6 +42,10 @@ export function AppDetail({ id }: { id: string }) {
   const onDownload = () => {
     recordDownload(app);
     snack(st === "outdated" ? `v${app.version} にアップデートしました` : "マイアプリに追加しました");
+  };
+  const onRedownload = () => {
+    recordDownload(app);
+    snack("再ダウンロードを記録しました");
   };
   const onRemove = () => {
     remove(app.id);
@@ -58,19 +65,25 @@ export function AppDetail({ id }: { id: string }) {
   ];
 
   const renderPrimary = () => {
+    if (ios) {
+      return <button className="btn tonal big" disabled>利用できません</button>;
+    }
+    if (st === "current" && rec) {
+      return (
+        <DownloadMenu
+          installedVersion={rec.version}
+          redownloadUrl={url || undefined}
+          onRedownload={onRedownload}
+          onRemove={onRemove}
+        />
+      );
+    }
     if (!url) return <button className="btn primary big" disabled>準備中</button>;
     if (st === "outdated") {
       return (
         <a className="btn primary big ripple" href={url} onClick={onDownload}>
           <Icon name="update" size={20} />アップデート
         </a>
-      );
-    }
-    if (st === "current") {
-      return (
-        <button className="btn tonal big" disabled>
-          <Icon name="check" size={20} />ダウンロード済み
-        </button>
       );
     }
     return (
@@ -93,17 +106,10 @@ export function AppDetail({ id }: { id: string }) {
 
       <div className="btn-row">{renderPrimary()}</div>
 
-      {st !== "none" && rec && (
+      {!ios && st === "outdated" && rec && (
         <div className="status-row">
-          <p className="status-line">
-            {st === "outdated"
-              ? `インストール済み v${rec.version} → 最新 v${app.version}`
-              : `インストール済み v${rec.version}（${fmtDate(rec.downloadedAt)}）`}
-          </p>
+          <p className="status-line">インストール済み v{rec.version} → 最新 v{app.version}</p>
           <div className="status-actions">
-            {st === "current" && url && (
-              <a className="text-btn" href={url} onClick={onDownload}>再ダウンロード</a>
-            )}
             <button className="text-btn danger" onClick={onRemove}>マイアプリから削除</button>
           </div>
         </div>

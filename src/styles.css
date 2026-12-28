@@ -190,3 +190,43 @@ main{max-width:720px;margin:0 auto;padding:4px 16px 112px}
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+/* ===== 追加: メニュー用の色 ===== */
+:root{--menu:#FFFFFF}
+@media (prefers-color-scheme: dark){:root{--menu:#2B2930}}
+
+/* ===== ダウンロード済みのプルダウンメニュー ===== */
+.dropdown{position:relative;width:100%}
+.dropdown-trigger .chev{margin-left:4px;transition:transform .25s var(--ease)}
+.dropdown-trigger[aria-expanded="true"] .chev{transform:rotate(180deg)}
+.menu{position:absolute;top:calc(100% + 6px);left:0;right:0;z-index:15;padding:8px 0;border-radius:4px;background:var(--menu);box-shadow:var(--elev2);transform-origin:top center;animation:menuIn .18s var(--ease) both}
+.menu-item,.menu-info{display:flex;align-items:center;gap:16px;width:100%;height:48px;padding:0 16px;border:0;background:none;color:var(--text);font-size:.9375rem;text-align:left;text-decoration:none;cursor:pointer}
+.menu-item:hover{background:var(--hover)}
+.menu-item.danger{color:var(--danger)}
+.menu-info{margin:4px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);color:var(--sub);cursor:default}
+@keyframes menuIn{from{opacity:0;transform:scaleY(.92)}to{opacity:1;transform:none}}
+
+/* ===== 表示の位置（ダウンロード・画像拡大を正しい位置に） ===== */
+.lightbox{z-index:100}
+@media (min-width:840px){
+  body{padding-left:0}
+  body:has(.bottomnav){padding-left:88px}
+}
+
+/* ===== 最初の画面（Intro） ===== */
+.intro{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;padding:0 32px 40px;text-align:center;background:var(--surface);animation:fadeIn .4s var(--ease)}
+.intro-main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding-bottom:12vh}
+.intro-logo{width:120px;height:120px;border-radius:28px;box-shadow:var(--elev1)}
+.intro-text{margin:0;max-width:300px;font-size:1rem;line-height:1.8;color:var(--sub)}
+.intro-foot{width:100%;display:flex;justify-content:center}
+.intro-btn{min-width:200px;height:44px;padding:0 40px;font-size:1rem}
+
+/* ===== 利用規約（Terms） ===== */
+.terms{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;background:var(--surface);animation:fadeIn .4s var(--ease)}
+.terms-head{padding:20px 20px 16px;border-bottom:1px solid var(--line);font-size:1.375rem;font-weight:500}
+.terms-body{flex:1;overflow-y:auto;padding:12px 20px;font-size:.9375rem;line-height:1.75}
+.terms-body h2{margin:20px 0 6px;font-size:1rem;font-weight:500}
+.terms-body p{margin:0;white-space:pre-wrap;color:var(--sub)}
+.terms-sign{margin-top:28px!important;text-align:right;color:var(--text)!important;font-weight:500}
+.terms-foot{padding:12px 20px 24px;border-top:1px solid var(--line)}
+.terms-foot .btn.big{width:100%}

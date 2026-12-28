@@ -3,6 +3,7 @@ import { Empty } from "../components/Empty";
 import { FadeImg } from "../components/FadeImg";
 import { Icon } from "../components/icons";
 import { safeUrl } from "../lib/format";
+import { isIOS } from "../lib/platform";
 import { useAppData, useInstall, useSnack } from "../state";
 import type { App, InstalledRecord } from "../types";
 
@@ -11,6 +12,7 @@ export function MyApps() {
   const { installed, statusOf, recordDownload, remove } = useInstall();
   const snack = useSnack();
   const [leavingId, setLeavingId] = useState<string | null>(null);
+  const ios = isIOS();
 
   const items = useMemo(
     () =>
@@ -21,7 +23,7 @@ export function MyApps() {
     [apps, installed],
   );
 
-  const updateCount = items.filter(x => statusOf(x.app) === "outdated").length;
+  const updateCount = ios ? 0 : items.filter(x => statusOf(x.app) === "outdated").length;
 
   const onRemove = (app: App) => {
     if (leavingId) return;
@@ -59,14 +61,20 @@ export function MyApps() {
                 <div className="item-body">
                   <div className="item-title">{app.name}</div>
                   <div className="item-dev">
-                    {st === "outdated" ? `v${rec.version} → v${app.version}` : `インストール済み v${rec.version}`}
+                    {st === "outdated" && !ios
+                      ? `v${rec.version} → v${app.version}`
+                      : `インストール済み v${rec.version}`}
                   </div>
                   <div className="item-meta">
-                    {st === "outdated" ? "新しいバージョンがあります" : "最新バージョンです"}
+                    {ios && st === "outdated"
+                      ? "利用できません"
+                      : st === "outdated"
+                        ? "新しいバージョンがあります"
+                        : "最新バージョンです"}
                   </div>
                 </div>
               </a>
-              {st === "outdated" && url && (
+              {st === "outdated" && !ios && url && (
                 <a
                   className="btn primary small"
                   href={url}
