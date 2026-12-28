@@ -1,0 +1,38 @@
+{
+  "store": {
+    "name": "senninapkstore"
+  },
+  "apps": [
+    {
+      "id": "example-app",
+      "name": "サンプルアプリ",
+      "version": "1.0.0",
+      "updated": "2026-12-28",
+      "summary": "ここに一覧に出す短い紹介文を書きます。",
+      "description": "ここに詳しい説明を書きます。\n改行もそのまま表示されます。",
+      "icon": "images/example-icon.png",
+      "screenshots": [
+        "images/example-1.png",
+        "images/example-2.png"
+      ],
+      "download": {
+        "url": "https://github.com/OWNER/REPO/releases/download/v1.0.0/example.apk",
+        "size": "12 MB"
+      },
+      "source": {
+        "name": "GitHub Releases",
+        "url": "https://github.com/OWNER/REPO"
+      },
+      "security": {
+        "checked": "2026-12-28",
+        "sha256": "ここにAPKのSHA-256を書く",
+        "signer": "署名者の情報（例: 開発者名 / 証明書のフィンガープリント）",
+        "permissions": [
+          "android.permission.INTERNET"
+        ],
+        "scan": "https://www.virustotal.com/",
+        "notes": "特記事項があれば記入"
+      }
+    }
+  ]
+}
